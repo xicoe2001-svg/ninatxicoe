@@ -1,7 +1,6 @@
 // ===== VIAJES =====
 let currentViajeId = null;
 let viajesData = {};
-let currentDiaFotos = []; // fotos del día que se está editando
 
 function listenViajes() {
   db.collection('viajes').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
@@ -186,15 +185,18 @@ function renderDias(dias) {
   }).join('');
 }
 
+// Estado del modal de día: fotos ya subidas + fotos subiendo ahora
+let currentDiaFotos = [];       // URLs ya subidas a Cloudinary
+let diaSubiendoCount = 0;       // nº de fotos subiéndose en este momento
+
 function openDiaModal(editId = null, editNum = null) {
   if (!currentViajeId) return;
   document.getElementById('dia-viaje-id').value = currentViajeId;
   document.getElementById('dia-edit-id').value = editId || '';
   document.getElementById('dia-foto-input').value = '';
-  document.getElementById('dia-foto-preview').style.display = 'none';
-  document.getElementById('dia-foto-preview-img').src = '';
   currentDiaFotos = [];
-  renderDiaFotosExistentes();
+  diaSubiendoCount = 0;
+  renderDiaFotosGrid();
 
   if (editId) {
     document.getElementById('dia-modal-title').textContent = `Editar Día ${editNum}`;
@@ -214,6 +216,7 @@ async function editDia(diaId, num) {
   if (!doc.exists) return;
   const d = doc.data();
   currentDiaFotos = [...(d.fotos || [])];
+  diaSubiendoCount = 0;
   document.getElementById('dia-edit-id').value = diaId;
   document.getElementById('dia-viaje-id').value = currentViajeId;
   document.getElementById('dia-num-input').value = num;
@@ -221,38 +224,59 @@ async function editDia(diaId, num) {
   document.getElementById('dia-titulo').value = d.titulo || '';
   document.getElementById('dia-notas').value = d.notas || '';
   document.getElementById('dia-foto-input').value = '';
-  document.getElementById('dia-foto-preview').style.display = 'none';
-  renderDiaFotosExistentes();
+  renderDiaFotosGrid();
   openModal('dia-modal');
 }
 
-function renderDiaFotosExistentes() {
-  const container = document.getElementById('dia-fotos-existentes');
-  if (!container) return;
-  if (!currentDiaFotos.length) {
-    container.style.display = 'none';
-    return;
-  }
-  container.style.display = 'block';
-  container.innerHTML = currentDiaFotos.map((url, i) => `
-    <div style="position:relative;display:inline-block;margin:4px;border-radius:10px;overflow:hidden;width:calc(50% - 8px);vertical-align:top">
-      <img src="${escHtml(url)}" style="width:100%;height:90px;object-fit:cover;display:block;border-radius:10px">
-      <button onclick="eliminarFotoDia(${i})" style="
-        position:absolute;top:4px;right:4px;
-        width:24px;height:24px;
-        background:rgba(0,0,0,0.6);
-        border:none;border-radius:50%;
-        color:white;font-size:13px;
-        cursor:pointer;display:flex;align-items:center;justify-content:center;
-        line-height:1;
-      ">✕</button>
+// Pinta la cuadrícula de fotos (subidas + placeholders de las que están subiendo)
+function renderDiaFotosGrid() {
+  const grid = document.getElementById('dia-fotos-grid-modal');
+  if (!grid) return;
+
+  let html = currentDiaFotos.map((url, i) => `
+    <div class="dia-foto-thumb">
+      <img src="${escHtml(url)}" alt="foto">
+      <button class="dia-foto-del" onclick="eliminarFotoDia(${i})">✕</button>
     </div>
   `).join('');
+
+  // Placeholders para las que se están subiendo
+  for (let i = 0; i < diaSubiendoCount; i++) {
+    html += `<div class="dia-foto-thumb dia-foto-loading"><div class="dia-foto-spinner"></div></div>`;
+  }
+
+  grid.innerHTML = html;
+  grid.style.display = (currentDiaFotos.length || diaSubiendoCount) ? 'grid' : 'none';
 }
 
 function eliminarFotoDia(index) {
   currentDiaFotos.splice(index, 1);
-  renderDiaFotosExistentes();
+  renderDiaFotosGrid();
+}
+
+// Sube fotos al seleccionarlas — varias a la vez, en paralelo, sin cerrar el modal
+async function onDiaFotosSeleccionadas(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+
+  diaSubiendoCount += files.length;
+  renderDiaFotosGrid();
+
+  // Limpia el input para poder volver a seleccionar las mismas si hace falta
+  document.getElementById('dia-foto-input').value = '';
+
+  // Sube todas en paralelo
+  await Promise.all(files.map(async (file) => {
+    try {
+      const url = await uploadFoto(file);
+      currentDiaFotos.push(url);
+    } catch (e) {
+      console.warn('Error subiendo foto:', e);
+    } finally {
+      diaSubiendoCount = Math.max(0, diaSubiendoCount - 1);
+      renderDiaFotosGrid();
+    }
+  }));
 }
 
 async function saveDia() {
@@ -261,33 +285,35 @@ async function saveDia() {
   const num     = parseInt(document.getElementById('dia-num-input').value) || 1;
   const titulo  = document.getElementById('dia-titulo').value.trim();
   const notas   = document.getElementById('dia-notas').value.trim();
-  const fileInput = document.getElementById('dia-foto-input');
 
   const btn = document.querySelector('#dia-modal .btn-primary');
-  btn.disabled = true; btn.textContent = 'Guardando…';
 
-  // Start with current edited photos (respects deletions)
-  let fotos = [...currentDiaFotos];
-
-  if (fileInput.files && fileInput.files[0]) {
-    try {
-      btn.textContent = 'Subiendo foto…';
-      const url = await uploadFoto(fileInput.files[0]);
-      fotos.push(url);
-    } catch(e) {
-      alert('Error subiendo la foto');
-      btn.disabled = false; btn.textContent = 'Guardar';
-      return;
-    }
+  // Si aún hay fotos subiéndose, espera a que terminen
+  if (diaSubiendoCount > 0) {
+    btn.disabled = true; btn.textContent = 'Subiendo fotos…';
+    await new Promise(resolve => {
+      const check = setInterval(() => {
+        if (diaSubiendoCount === 0) { clearInterval(check); resolve(); }
+      }, 200);
+    });
   }
 
+  btn.disabled = true; btn.textContent = 'Guardando…';
+
+  const fotos = [...currentDiaFotos];
   const data = { num, titulo, notas, fotos, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
 
-  if (editId) {
-    await db.collection('viajes').doc(viajeId).collection('dias').doc(editId).update(data);
-  } else {
-    data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-    await db.collection('viajes').doc(viajeId).collection('dias').add(data);
+  try {
+    if (editId) {
+      await db.collection('viajes').doc(viajeId).collection('dias').doc(editId).update(data);
+    } else {
+      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+      await db.collection('viajes').doc(viajeId).collection('dias').add(data);
+    }
+  } catch (e) {
+    alert('Error al guardar el día');
+    btn.disabled = false; btn.textContent = 'Guardar';
+    return;
   }
 
   closeModal('dia-modal');

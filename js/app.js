@@ -515,17 +515,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   } catch(e) {}
 
-  // Preview foto en diario
+  // Fotos del diario — subida múltiple instantánea
   try {
     document.getElementById('dia-foto-input').addEventListener('change', function() {
-      const file = this.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        document.getElementById('dia-foto-preview-img').src = e.target.result;
-        document.getElementById('dia-foto-preview').style.display = 'block';
-      };
-      reader.readAsDataURL(file);
+      onDiaFotosSeleccionadas(this.files);
     });
   } catch(e) {}
 
