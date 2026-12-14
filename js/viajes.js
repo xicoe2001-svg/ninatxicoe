@@ -36,6 +36,7 @@ function renderViajesList(containerId, viajes, tipo) {
       : '';
     return `
       <div class="item-card viaje-card" onclick="openDiario('${v.id}')">
+        <div class="item-card-inner-bg"></div>
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="item-nombre">${escHtml(v.destino)}</div>
@@ -43,7 +44,7 @@ function renderViajesList(containerId, viajes, tipo) {
             ${badge}
           </div>
           <div class="item-actions">
-            <button class="icon-btn danger" title="Eliminar" onclick="event.stopPropagation();deleteViaje('${v.id}')">🗑️</button>
+            <button class="icon-btn danger" title="Eliminar" onclick="event.stopPropagation();deleteViaje('${v.id}')"><img src="assets/delete.webp" alt="eliminar"></button>
           </div>
         </div>
         ${btnEmpezar}
@@ -164,7 +165,7 @@ function renderDias(dias) {
 
     const viaje = viajesData[currentViajeId];
     const esEnCurso = viaje && viaje.estado === 'en_curso';
-    const editBtn = esEnCurso ? `<button class="icon-btn" onclick="editDia('${dia.id}',${dia.num})">✏️</button>` : '';
+    const editBtn = esEnCurso ? `<button class="icon-btn" onclick="editDia('${dia.id}',${dia.num})"><img src="assets/edit.webp" alt="editar"></button>` : '';
 
     return `
       <div class="dia-card">

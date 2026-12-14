@@ -26,6 +26,8 @@
   --success:     #7aba8a;
   --danger:      #e87a7a;
   --star-color:  #f0c040;
+  --scallop:     #cbb8e8;
+  --cream:       #f6efdf;
   --radius:      18px;
   --radius-sm:   10px;
   --nav-h:       68px;
@@ -55,6 +57,8 @@
   --success:     #8ac4b0;
   --danger:      #e87a7a;
   --star-color:  #f0d060;
+  --scallop:     #4a3f6b;
+  --cream:       #2a2440;
 }
 
 [data-theme="lavanda"] {
@@ -80,6 +84,8 @@
   --success:     #7aba8a;
   --danger:      #e87a7a;
   --star-color:  #f0c040;
+  --scallop:     #c3a8e0;
+  --cream:       #f3ecfa;
 }
 
 [data-theme="mint"] {
@@ -105,6 +111,8 @@
   --success:     #5aaa88;
   --danger:      #e87a7a;
   --star-color:  #f0c040;
+  --scallop:     #aed4bf;
+  --cream:       #eef8f1;
 }
 
 /* ===== RESET ===== */
@@ -134,21 +142,12 @@ body {
   z-index: 0;
   overflow: hidden;
 }
-.star-particle {
+#stars-canvas {
   position: absolute;
-  color: var(--accent);
-  opacity: 0;
-  animation: starFloat linear infinite;
-  user-select: none;
-  will-change: transform, opacity;
-}
-@keyframes starFloat {
-  0%   { opacity: 0;                      transform: translateY(0)       rotate(0deg)   scale(0.6); }
-  8%   { opacity: var(--star-op, 0.4); }
-  45%  { opacity: var(--star-op, 0.4);    transform: translateY(-45vh)   rotate(180deg) scale(1); }
-  55%  { opacity: calc(var(--star-op, 0.4) * 0.5); }
-  92%  { opacity: var(--star-op, 0.4);    transform: translateY(-90vh)   rotate(320deg) scale(0.8); }
-  100% { opacity: 0;                      transform: translateY(-105vh)  rotate(360deg) scale(0.5); }
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* ===== LOADING SCREEN ===== */
@@ -577,20 +576,44 @@ body {
 .empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; display: block; }
 .empty-state p { font-size: 0.9rem; color: var(--text-muted); }
 
-/* ===== ITEM CARDS ===== */
+/* ===== TARJETAS COSY (marco festoneado lila) ===== */
 .item-card {
-  background: rgba(255,255,255,0.82);
-  background-image: radial-gradient(circle at 1px 1px, rgba(var(--accent-rgb),0.04) 1px, transparent 0);
-  background-size: 20px 20px;
-  border: 1.5px solid var(--border2);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  margin-bottom: 12px;
-  transition: all 0.22s ease;
+  background: transparent;
+  border: none;
+  border-radius: 24px;
+  padding: 6px;                 /* grosor del marco lila */
+  margin-bottom: 15px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
   position: relative;
-  overflow: hidden;
-  box-shadow: 0 2px 14px var(--shadow2), inset 0 1px 0 rgba(255,255,255,0.6);
+  box-shadow: 0 4px 14px var(--shadow2);
   animation: cardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
+}
+/* Marco lila con borde festoneado (puntos alrededor) */
+.item-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: var(--scallop, #cbb8e8);
+  /* festón: recorta pequeños semicírculos del borde con una máscara de puntos */
+  -webkit-mask:
+    radial-gradient(circle 7px at center, #000 98%, transparent 100%) 0 0 / 16px 16px,
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+  mask:
+    radial-gradient(circle 7px at center, #000 98%, transparent 100%) 0 0 / 16px 16px,
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+  z-index: 0;
+}
+/* Interior crema con borde punteado */
+.item-card-inner-bg {
+  position: absolute;
+  inset: 6px;
+  border-radius: 17px;
+  background: var(--cream, #f6efdf);
+  border: 2px dashed rgba(var(--accent-rgb),0.38);
+  z-index: 1;
 }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(14px) scale(0.96); }
@@ -598,33 +621,34 @@ body {
 }
 .item-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
-  border-color: rgba(var(--accent-rgb),0.25);
+  box-shadow: 0 8px 24px var(--shadow);
 }
-.item-card.completado {
-  background: linear-gradient(135deg, rgba(122,186,138,0.07) 0%, var(--card-bg) 60%);
-  background-image: radial-gradient(circle at 1px 1px, rgba(122,186,138,0.06) 1px, transparent 0);
-  background-size: 20px 20px;
+.item-card > *:not(.item-card-inner-bg) { position: relative; z-index: 2; }
+/* padding interior real del contenido */
+.item-card .item-card-top { padding: 13px 15px 0; }
+.item-card-top:last-child { padding-bottom: 13px; }
+.item-card .item-resena-preview,
+.item-card .item-foto-preview { margin-left: 15px; margin-right: 15px; }
+.item-card .btn-empezar { margin: 10px 0 11px 13px; }
+.item-card-top:last-child { padding-bottom: 11px; }
+
+.item-card.completado { opacity: 0.82; }
+.item-card.completado .item-card-inner-bg {
+  background: linear-gradient(135deg, rgba(122,186,138,0.14), var(--cream, #f6efdf) 70%);
 }
-.item-card.completado::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 4px;
-  background: linear-gradient(to bottom, var(--success), var(--accent2));
-  border-radius: 3px 0 0 3px;
-  box-shadow: 2px 0 8px rgba(122,186,138,0.3);
-}
+
+/* estrellita decorativa en esquina */
 .item-card::after {
   content: '✦';
   position: absolute;
-  top: 10px; right: 14px;
-  font-size: 8px;
-  color: rgba(var(--accent-rgb),0.2);
+  top: 13px; right: 17px;
+  font-size: 9px;
+  color: rgba(var(--accent-rgb),0.45);
   pointer-events: none;
+  z-index: 2;
   transition: color 0.2s;
 }
-.item-card:hover::after { color: rgba(var(--accent-rgb),0.5); }
+.item-card:hover::after { color: rgba(var(--accent-rgb),0.75); }
 
 .item-card-top {
   display: flex;
@@ -678,6 +702,28 @@ body {
 .icon-btn.active { background: rgba(var(--accent-rgb),0.15); color: var(--accent); }
 .icon-btn.danger:hover { background: rgba(232,122,122,0.15); color: var(--danger); }
 
+/* Botones de acción con insignia-imagen: sin fondo, la propia insignia es el botón */
+.icon-btn:has(img),
+.btn-check:has(img) {
+  background: transparent !important;
+  border: none !important;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+.icon-btn img,
+.btn-check img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.15s cubic-bezier(0.34,1.5,0.64,1);
+}
+.icon-btn:has(img):hover img,
+.btn-check:has(img):hover img { transform: scale(1.15); }
+.icon-btn:has(img):active img,
+.btn-check:has(img):active img { transform: scale(0.92); }
+
 .btn-check {
   width: 34px;
   height: 34px;
@@ -700,6 +746,8 @@ body {
   background: linear-gradient(135deg, rgba(122,186,138,0.2), rgba(122,186,138,0.1));
   color: var(--success);
 }
+/* Cuando el check está hecho y es imagen, quitamos el círculo verde (la insignia ya lo dice) */
+.btn-check.checked:has(img) { background: transparent !important; }
 
 .item-resena-preview {
   margin-top: 10px;
@@ -944,8 +992,11 @@ body {
 .nav-item:hover { color: var(--text-muted); }
 .nav-item.active { color: var(--accent); }
 .nav-item.active .nav-icon {
-  transform: scale(1.18) translateY(-1px);
-  filter: drop-shadow(0 2px 6px rgba(var(--accent-rgb),0.4));
+  transform: scale(1.22) translateY(-2px);
+}
+.nav-item.active .nav-icon img {
+  filter: drop-shadow(0 3px 6px rgba(var(--accent-rgb),0.45)) saturate(1.1);
+  opacity: 1;
 }
 .nav-item.active::before {
   content: '';
@@ -969,7 +1020,22 @@ body {
   border-radius: 0 0 3px 3px;
 }
 
-.nav-icon { font-size: 22px; line-height: 1; transition: all 0.25s cubic-bezier(0.34,1.5,0.64,1); }
+.nav-icon {
+  font-size: 22px;
+  line-height: 1;
+  transition: all 0.25s cubic-bezier(0.34,1.5,0.64,1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-icon img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+  opacity: 0.72;
+  transition: opacity 0.2s, filter 0.2s;
+}
 .nav-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.04em; }
 
 /* ===== BUTTONS ===== */

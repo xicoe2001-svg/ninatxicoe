@@ -80,35 +80,121 @@ function applyTheme(name) {
   else document.documentElement.setAttribute('data-theme', name);
 }
 
-// ===== STARS BACKGROUND =====
+// ===== STARS BACKGROUND (canvas — muchas estrellas, cero tirones) =====
+const STAR_IMG_SRCS = [
+  'assets/st_a.webp',
+  'assets/st_b.webp',
+  'assets/st_c.webp',
+  'assets/st_sparkle.webp',
+  'assets/st_sparkle_lila.webp'
+];
+
 function initStarsBg() {
-  const container = document.getElementById('stars-bg');
-  if (!container) return;
+  const host = document.getElementById('stars-bg');
+  if (!host) return;
 
-  // Groups: tiny/dim, medium, bright, twinklers
-  const groups = [
-    { symbols:['·','·','·','.'], count:30, size:[4,7],   opacity:[0.1,0.25], dur:[14,22] },
-    { symbols:['⋆','✧','·'],     count:25, size:[7,11],  opacity:[0.2,0.35], dur:[10,18] },
-    { symbols:['✦','✧','⋆'],     count:20, size:[9,14],  opacity:[0.3,0.55], dur:[8,14]  },
-    { symbols:['✦','★','✩'],     count:15, size:[11,16], opacity:[0.5,0.8],  dur:[6,11]  },
-  ];
+  // Crear canvas dentro del contenedor
+  let canvas = document.getElementById('stars-canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'stars-canvas';
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;';
+    host.appendChild(canvas);
+  }
+  const ctx = canvas.getContext('2d');
 
-  groups.forEach(g => {
-    for (let i = 0; i < g.count; i++) {
-      const star = document.createElement('div');
-      star.className = 'star-particle';
-      star.textContent = g.symbols[Math.floor(Math.random() * g.symbols.length)];
-      star.style.left = Math.random() * 100 + 'vw';
-      star.style.top = Math.random() * 120 + 'vh';
-      const size = g.size[0] + Math.random() * (g.size[1] - g.size[0]);
-      star.style.fontSize = size + 'px';
-      const dur = g.dur[0] + Math.random() * (g.dur[1] - g.dur[0]);
-      star.style.animationDuration = dur + 's';
-      star.style.animationDelay = -(Math.random() * dur) + 's';
-      const op = g.opacity[0] + Math.random() * (g.opacity[1] - g.opacity[0]);
-      star.style.setProperty('--star-op', op);
-      container.appendChild(star);
+  // Cargar imágenes
+  const imgs = STAR_IMG_SRCS.map(src => { const i = new Image(); i.src = src; return i; });
+
+  let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+
+  // Cantidad según pantalla
+  const isPhone = W < 600;
+  const COUNT = isPhone ? 90 : 140;
+
+  // Crear partículas con tamaños/velocidades/opacidades muy irregulares
+  const stars = [];
+  for (let i = 0; i < COUNT; i++) {
+    // distribución de tamaño sesgada: muchas pequeñas, pocas grandes
+    const r = Math.random();
+    let size;
+    if (r < 0.55) size = 6 + Math.random() * 8;        // pequeñas
+    else if (r < 0.85) size = 14 + Math.random() * 12;  // medianas
+    else size = 26 + Math.random() * 20;                // grandes
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size,
+      img: (Math.random() * imgs.length) | 0,
+      // deriva suave independiente en x e y
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: -(0.08 + Math.random() * 0.22),  // suben despacio
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.004,
+      baseOp: 0.25 + Math.random() * 0.6,
+      twk: Math.random() * Math.PI * 2,        // fase de parpadeo
+      twkSpeed: 0.006 + Math.random() * 0.016, // velocidad de parpadeo
+      sway: Math.random() * Math.PI * 2,       // balanceo horizontal
+      swaySpeed: 0.004 + Math.random() * 0.01,
+      swayAmp: 0.1 + Math.random() * 0.3
+    });
+  }
+
+  let running = true;
+  let lastT = performance.now();
+
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(now - lastT, 50) / 16.67; // normalizado a 60fps
+    lastT = now;
+    ctx.clearRect(0, 0, W, H);
+
+    for (const s of stars) {
+      s.twk += s.twkSpeed * dt;
+      s.sway += s.swaySpeed * dt;
+      s.rot += s.vrot * dt;
+      s.x += (s.vx + Math.sin(s.sway) * s.swayAmp) * dt;
+      s.y += s.vy * dt;
+
+      // reaparecer por abajo cuando salen por arriba
+      if (s.y < -s.size) { s.y = H + s.size; s.x = Math.random() * W; }
+      if (s.x < -s.size) s.x = W + s.size;
+      if (s.x > W + s.size) s.x = -s.size;
+
+      const op = s.baseOp * (0.55 + 0.45 * Math.sin(s.twk));
+      const img = imgs[s.img];
+      if (!img.complete || img.naturalWidth === 0) continue;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, op));
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.drawImage(img, -s.size / 2, -s.size / 2, s.size, s.size);
+      ctx.restore();
     }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // Pausar cuando la pestaña no está visible (ahorra batería)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { running = false; }
+    else if (!running) { running = true; lastT = performance.now(); requestAnimationFrame(frame); }
+  });
+
+  // Redimensionar
+  let rzT;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzT);
+    rzT = setTimeout(resize, 200);
   });
 }
 
@@ -195,6 +281,7 @@ function renderLugarList(tipo, items) {
 
     return `
       <div class="item-card ${completadoCls}">
+        <div class="item-card-inner-bg"></div>
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="${nombreCls}">${escHtml(l.nombre)}</div>
@@ -202,10 +289,10 @@ function renderLugarList(tipo, items) {
             ${mapsLink}
           </div>
           <div class="item-actions">
-            <button class="${checkCls}" title="${l.completado ? 'Marcar pendiente' : 'Marcar completado'}" onclick="toggleCompletado('${l.id}',${!l.completado})">✓</button>
+            <button class="${checkCls}" title="${l.completado ? 'Marcar pendiente' : 'Marcar completado'}" onclick="toggleCompletado('${l.id}',${!l.completado})"><img src="assets/check.webp" alt="✓"></button>
             ${resenaBtn}
-            <button class="icon-btn" title="Editar" onclick="editLugar('${l.id}')">✏️</button>
-            <button class="icon-btn danger" title="Eliminar" onclick="deleteLugar('${l.id}')">🗑️</button>
+            <button class="icon-btn" title="Editar" onclick="editLugar('${l.id}')"><img src="assets/edit.webp" alt="editar"></button>
+            <button class="icon-btn danger" title="Eliminar" onclick="deleteLugar('${l.id}')"><img src="assets/delete.webp" alt="eliminar"></button>
           </div>
         </div>
         ${resenaPreview}
@@ -364,15 +451,16 @@ function renderPelisList(containerId, pelis, vistas) {
       : '';
     return `
       <div class="item-card ${p.vista ? 'completado' : ''}">
+        <div class="item-card-inner-bg"></div>
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="item-nombre ${p.vista ? 'tachado' : ''}">${escHtml(p.titulo)}</div>
             ${stars}
           </div>
           <div class="item-actions">
-            <button class="btn-check ${p.vista ? 'checked' : ''}" title="${p.vista ? 'Marcar por ver' : 'Marcar como vista'}" onclick="togglePeliVistaDB('${p.id}',${!p.vista})">${p.vista ? '↩️' : '✓'}</button>
-            <button class="icon-btn ${p.resena ? 'active' : ''}" title="Editar" onclick="editPeli('${p.id}')">✏️</button>
-            <button class="icon-btn danger" title="Eliminar" onclick="deletePeli('${p.id}')">🗑️</button>
+            <button class="btn-check ${p.vista ? 'checked' : ''}" title="${p.vista ? 'Marcar por ver' : 'Marcar como vista'}" onclick="togglePeliVistaDB('${p.id}',${!p.vista})">${p.vista ? '↩️' : '<img src="assets/check.webp" alt="✓">'}</button>
+            <button class="icon-btn ${p.resena ? 'active' : ''}" title="Editar" onclick="editPeli('${p.id}')"><img src="assets/edit.webp" alt="editar"></button>
+            <button class="icon-btn danger" title="Eliminar" onclick="deletePeli('${p.id}')"><img src="assets/delete.webp" alt="eliminar"></button>
           </div>
         </div>
         ${resena}
