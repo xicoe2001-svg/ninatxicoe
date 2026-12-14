@@ -28,10 +28,40 @@ function initMap() {
     bounceAtZoomLimits: false
   });
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  // Mapa estilo acuarela (Stamen Watercolor vía Stadia Maps).
+  // Autenticación por dominio: no necesita API key en el código.
+  const watercolor = L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg', {
+    attribution: '© Stadia Maps © Stamen Design © OpenStreetMap',
+    minZoom: 1,
+    maxZoom: 16,
+    detectRetina: true
+  });
+
+  // Mapa de respaldo (OSM) por si la acuarela no carga
+  const osmFallback = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap',
     maxZoom: 18,
     detectRetina: true
+  });
+
+  watercolor.addTo(map);
+
+  // Si fallan varios tiles de la acuarela (dominio no autorizado), cambia a OSM
+  let wcErrors = 0;
+  watercolor.on('tileerror', () => {
+    wcErrors++;
+    if (wcErrors >= 4 && map.hasLayer(watercolor)) {
+      map.removeLayer(watercolor);
+      osmFallback.addTo(map);
+    }
+  });
+
+  // Capa de labels (nombres de calles/ciudades) encima de la acuarela,
+  // porque la acuarela no trae texto. Suave, no recarga.
+  L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_terrain_labels/{z}/{x}/{y}.png', {
+    maxZoom: 16,
+    detectRetina: true,
+    opacity: 0.9
   }).addTo(map);
 
   L.control.zoom({ position: 'topright' }).addTo(map);
