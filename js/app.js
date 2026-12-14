@@ -480,7 +480,7 @@ function renderPelisList(containerId, pelis, vistas) {
 
 function starsHtml(n) {
   let h = '';
-  for (let i = 1; i <= 5; i++) h += `<span class="${i <= n ? 'star-filled' : 'star-empty'}">★</span>`;
+  for (let i = 1; i <= 5; i++) h += `<img class="star-rate" src="assets/star_${i <= n ? 'full' : 'empty'}.webp" alt="">`;
   return h;
 }
 
@@ -563,14 +563,13 @@ function initStars() {
 
 function setStars(n) {
   document.querySelectorAll('#stars-input .star').forEach(s => {
-    s.classList.toggle('active', parseInt(s.dataset.val) <= n);
+    const on = parseInt(s.dataset.val) <= n;
+    s.classList.toggle('active', on);
+    const img = s.querySelector('img');
+    if (img) img.src = on ? 'assets/star_full.webp' : 'assets/star_empty.webp';
   });
 }
-function hoverStars(n) {
-  document.querySelectorAll('#stars-input .star').forEach(s => {
-    s.classList.toggle('active', parseInt(s.dataset.val) <= n);
-  });
-}
+function hoverStars(n) { setStars(n); }
 function resetStars() { setStars(0); }
 
 // ===== HIDE LOADING =====

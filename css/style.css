@@ -783,23 +783,35 @@ body {
 /* ===== ESTRELLAS RATING ===== */
 .stars-display {
   display: inline-flex;
-  gap: 1px;
-  font-size: 15px;
+  gap: 2px;
+  align-items: center;
 }
-.stars-display .star-filled { color: var(--star-color); }
-.stars-display .star-empty  { color: var(--text-dim); }
+.star-rate {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  display: block;
+}
 
 .stars-input {
   display: inline-flex;
-  gap: 6px;
-  font-size: 30px;
+  gap: 8px;
   cursor: pointer;
 }
-.stars-input .star { color: var(--text-dim); transition: color 0.15s, transform 0.1s; }
-.stars-input .star.active { color: var(--star-color); }
-.stars-input .star:hover { transform: scale(1.2); }
+.stars-input .star {
+  transition: transform 0.12s cubic-bezier(0.34,1.5,0.64,1);
+  display: block;
+}
+.stars-input .star img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
+}
+.stars-input .star:hover { transform: scale(1.18); }
+.stars-input .star.active { transform: scale(1.05); }
 
-.peli-card-puntuacion { margin: 4px 0 0; }
+.peli-card-puntuacion { margin: 5px 0 0; }
 
 /* ===== VIAJES ===== */
 .viaje-card { cursor: pointer; }
