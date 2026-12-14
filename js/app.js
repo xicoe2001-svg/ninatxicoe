@@ -290,8 +290,9 @@ function renderLugarList(tipo, items) {
       ? `<div class="item-foto-preview"><img src="${escHtml(l.foto_url)}" loading="lazy" alt="foto"></div>`
       : '';
 
+    const tallCls = l.foto_url ? 'tall' : '';
     return `
-      <div class="item-card ${completadoCls}">
+      <div class="item-card ${completadoCls} ${tallCls}">
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="${nombreCls}">${escHtml(l.nombre)}</div>
