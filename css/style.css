@@ -595,25 +595,28 @@ body {
    border-width = cuánto mide ese borde en pantalla. */
 .item-card {
   position: relative;
-  margin: 10px 6px 24px;
-  /* marco festoneado real (PNG) estirado entero — queda idéntico al original */
+  margin: 10px 4px 24px;
+  /* marco festoneado real (PNG). El borde reserva la zona del festón;
+     el padding mete el contenido dentro del crema sin tocar el festón. */
   border-style: solid;
-  border-width: 34px 36px;
+  border-width: 30px 32px;
   border-image-source: url('../assets/marco_ancho.webp');
   border-image-slice: 88 44 fill;
-  border-image-width: 34px 36px;
+  border-image-width: 30px 32px;
   border-image-repeat: stretch;
   background: transparent;
+  padding: 6px 14px;
   transition: transform 0.22s ease, filter 0.22s ease;
   animation: cardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
   filter: drop-shadow(0 4px 9px var(--shadow2));
 }
 /* tarjetas altas (con foto): marco vertical para que el festón no se estire feo */
 .item-card.tall {
-  border-width: 40px 38px;
+  border-width: 34px 34px;
   border-image-source: url('../assets/marco_alto.webp');
   border-image-slice: 62 72 fill;
-  border-image-width: 40px 38px;
+  border-image-width: 34px 34px;
+  padding: 6px 12px;
 }
 .item-card-inner-bg { display: none; }
 
@@ -626,12 +629,12 @@ body {
   filter: drop-shadow(0 8px 18px var(--shadow));
 }
 
-/* el contenido ocupa el crema; margen negativo para aprovechar el ancho */
-.item-card > * { position: relative; z-index: 1; margin-left: -8px; margin-right: -8px; }
-.item-card .item-card-top { padding: 2px 4px; }
+/* el contenido vive dentro del crema, con un respiro a los lados */
+.item-card > * { position: relative; z-index: 1; }
+.item-card .item-card-top { padding: 6px 10px; }
 .item-card .item-resena-preview,
-.item-card .item-foto-preview { margin-top: 10px; }
-.item-card .btn-empezar { margin-top: 10px; }
+.item-card .item-foto-preview { margin: 10px 8px 2px; }
+.item-card .btn-empezar { margin: 10px 0 2px 8px; }
 
 .item-card.completado { opacity: 0.9; }
 
