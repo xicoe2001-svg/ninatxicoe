@@ -30,7 +30,9 @@ function renderViajesList(containerId, viajes, tipo) {
 
   el.innerHTML = viajes.map(v => {
     const fecha = v.fecha ? `<span class="item-sub">${v.fecha}</span>` : '';
-    const badge = `<span class="viaje-badge ${v.estado}">${estadoLabel(v.estado)}</span>`;
+    const badge = v.estado === 'completado'
+      ? `<img class="badge-completado" src="assets/badge_completado.webp" alt="Completado">`
+      : `<span class="viaje-badge ${v.estado}">${estadoLabel(v.estado)}</span>`;
     const btnEmpezar = v.estado === 'pendiente'
       ? `<button class="btn-empezar" onclick="event.stopPropagation();empezarViaje('${v.id}','${escHtml(v.destino)}')">¡Empezar viaje! ✈️</button>`
       : '';
@@ -121,8 +123,13 @@ function openDiario(viajeId) {
 
   document.getElementById('diario-destino-title').textContent = viaje.destino;
   const badge = document.getElementById('diario-estado-badge');
-  badge.textContent = estadoLabel(viaje.estado);
-  badge.className = `viaje-badge ${viaje.estado}`;
+  if (viaje.estado === 'completado') {
+    badge.innerHTML = `<img class="badge-completado" src="assets/badge_completado.webp" alt="Completado">`;
+    badge.className = '';
+  } else {
+    badge.textContent = estadoLabel(viaje.estado);
+    badge.className = `viaje-badge ${viaje.estado}`;
+  }
 
   const actions = document.getElementById('diario-actions');
   viaje.estado === 'en_curso' ? actions.classList.remove('hidden') : actions.classList.add('hidden');
@@ -329,7 +336,7 @@ async function finalizarViaje() {
   });
   viajesData[currentViajeId].estado = 'completado';
   const badge = document.getElementById('diario-estado-badge');
-  badge.textContent = estadoLabel('completado');
-  badge.className = 'viaje-badge completado';
+  badge.innerHTML = `<img class="badge-completado" src="assets/badge_completado.webp" alt="Completado">`;
+  badge.className = '';
   document.getElementById('diario-actions').classList.add('hidden');
 }

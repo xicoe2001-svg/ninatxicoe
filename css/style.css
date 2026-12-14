@@ -829,6 +829,16 @@ body {
 .viaje-badge.en_curso   { background: rgba(122,186,138,0.15); color: var(--success); }
 .viaje-badge.completado { background: rgba(196,168,232,0.15); color: var(--accent3); }
 
+/* Badge imagen "Completado" para viajes */
+.badge-completado {
+  display: inline-block;
+  height: 30px;
+  width: auto;
+  margin-top: 6px;
+  vertical-align: middle;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12));
+}
+
 .btn-empezar {
   margin-top: 12px;
   padding: 9px 18px;

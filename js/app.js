@@ -467,7 +467,7 @@ function renderPelisList(containerId, pelis, vistas) {
             ${stars}
           </div>
           <div class="item-actions">
-            <button class="btn-check ${p.vista ? 'checked' : ''}" title="${p.vista ? 'Marcar por ver' : 'Marcar como vista'}" onclick="togglePeliVistaDB('${p.id}',${!p.vista})">${p.vista ? '↩️' : '<img src="assets/check.webp" alt="✓">'}</button>
+            <button class="btn-check ${p.vista ? 'checked' : ''}" title="${p.vista ? 'Marcar por ver' : 'Marcar como vista'}" onclick="togglePeliVistaDB('${p.id}',${!p.vista})"><img src="assets/${p.vista ? 'undo' : 'check'}.webp" alt=""></button>
             <button class="icon-btn ${p.resena ? 'active' : ''}" title="Editar" onclick="editPeli('${p.id}')"><img src="assets/edit.webp" alt="editar"></button>
             <button class="icon-btn danger" title="Eliminar" onclick="deletePeli('${p.id}')"><img src="assets/delete.webp" alt="eliminar"></button>
           </div>
