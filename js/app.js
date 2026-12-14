@@ -27,6 +27,17 @@ function escHtml(str) {
     .replace(/"/g,'&quot;');
 }
 
+// Visor de foto a pantalla completa
+function abrirFoto(url) {
+  const old = document.getElementById('foto-viewer');
+  if (old) old.remove();
+  const v = document.createElement('div');
+  v.id = 'foto-viewer';
+  v.innerHTML = `<button class="foto-viewer-close">✕</button><img src="${url}" alt="foto">`;
+  v.addEventListener('click', () => v.remove());
+  document.body.appendChild(v);
+}
+
 function openModal(id) {
   document.getElementById(id).classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -270,7 +281,7 @@ function renderLugarList(tipo, items) {
       ? `<a class="maps-link" href="${escHtml(l.maps_url)}" target="_blank">📍 Abrir en Maps</a>`
       : '';
     const resenaBtn = l.completado
-      ? `<button class="icon-btn ${l.resena || l.foto_url ? 'active' : ''}" title="Reseña" onclick="openResenaModal('${l.id}')">📝</button>`
+      ? `<button class="icon-btn ${l.resena || l.foto_url ? 'active' : ''}" title="Reseña" onclick="openResenaModal('${l.id}')"><img src="assets/resena.webp" alt="reseña"></button>`
       : '';
     const resenaPreview = l.resena
       ? `<div class="item-resena-preview">"${escHtml(l.resena.substring(0,120))}${l.resena.length > 120 ? '…' : ''}"</div>`
@@ -281,7 +292,6 @@ function renderLugarList(tipo, items) {
 
     return `
       <div class="item-card ${completadoCls}">
-        <div class="item-card-inner-bg"></div>
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="${nombreCls}">${escHtml(l.nombre)}</div>
@@ -451,7 +461,6 @@ function renderPelisList(containerId, pelis, vistas) {
       : '';
     return `
       <div class="item-card ${p.vista ? 'completado' : ''}">
-        <div class="item-card-inner-bg"></div>
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="item-nombre ${p.vista ? 'tachado' : ''}">${escHtml(p.titulo)}</div>

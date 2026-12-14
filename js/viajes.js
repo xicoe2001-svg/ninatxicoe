@@ -36,7 +36,6 @@ function renderViajesList(containerId, viajes, tipo) {
       : '';
     return `
       <div class="item-card viaje-card" onclick="openDiario('${v.id}')">
-        <div class="item-card-inner-bg"></div>
         <div class="item-card-top">
           <div class="item-card-info">
             <div class="item-nombre">${escHtml(v.destino)}</div>
@@ -160,7 +159,7 @@ function renderDias(dias) {
   el.innerHTML = dias.map(dia => {
     const fotos = (dia.fotos || []).filter(f => f && f.trim());
     const fotosHtml = fotos.length
-      ? `<div class="dia-fotos-grid">${fotos.map(f => `<div class="dia-foto"><img src="${escHtml(f)}" loading="lazy" alt="foto"></div>`).join('')}</div>`
+      ? `<div class="dia-fotos-grid">${fotos.map(f => `<div class="dia-foto" onclick="abrirFoto('${escHtml(f)}')"><img src="${escHtml(f)}" loading="lazy" alt="foto"></div>`).join('')}</div>`
       : '';
 
     const viaje = viajesData[currentViajeId];

@@ -481,23 +481,34 @@ body {
 .leaflet-container { background: var(--bg2) !important; font-family: 'Nunito', sans-serif !important; }
 
 /* Map markers */
-.map-pin {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--card-bg);
-  border: 2.5px solid var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  box-shadow: 0 4px 14px var(--shadow), 0 2px 6px rgba(var(--accent-rgb),0.3);
+/* Pines del mapa con insignia-imagen */
+.map-pin-img {
+  width: 46px;
+  height: 46px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
 }
-.map-pin:hover { transform: scale(1.15) translateY(-2px); }
-.map-pin-completado { border-color: var(--success); background: var(--card-bg); }
-.map-pin-viaje-completado { border-color: var(--accent3); background: var(--card-bg); }
+.map-pin-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.map-pin-img:hover { transform: scale(1.18) translateY(-2px); }
+.map-pin-img.completado { opacity: 0.9; }
+.map-pin-img.completado::after {
+  content: '✓';
+  position: absolute;
+  right: -2px; bottom: -2px;
+  width: 16px; height: 16px;
+  background: var(--success);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #fff;
+}
 
 .leaflet-popup-content-wrapper {
   background: var(--card-bg) !important;
@@ -576,79 +587,46 @@ body {
 .empty-state .empty-icon { font-size: 44px; margin-bottom: 14px; display: block; }
 .empty-state p { font-size: 0.9rem; color: var(--text-muted); }
 
-/* ===== TARJETAS COSY (marco festoneado lila) ===== */
+/* ===== TARJETAS COSY (marco festoneado real, 9-slice) =====
+   Imagen marco: 1000x400. Festón ~95px cada lado.
+   border-image-slice = píxeles recortados de la imagen (sin unidad).
+   border-width = cuánto mide ese borde en pantalla. */
 .item-card {
-  background: transparent;
-  border: none;
-  border-radius: 24px;
-  padding: 6px;                 /* grosor del marco lila */
-  margin-bottom: 15px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
   position: relative;
-  box-shadow: 0 4px 14px var(--shadow2);
+  margin-bottom: 18px;
+  background: transparent;
+  border-style: solid;
+  border-width: 38px 40px;
+  border-image-source: url('../assets/marco.webp');
+  border-color: var(--cream, #f6efdf);   /* fallback si la imagen tarda */
+  border-image-slice: 95 95 fill;
+  border-image-width: 38px 40px;
+  border-image-repeat: stretch;
+  transition: transform 0.22s ease, filter 0.22s ease;
   animation: cardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
+  filter: drop-shadow(0 4px 10px var(--shadow2));
 }
-/* Marco lila con borde festoneado (puntos alrededor) */
-.item-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background: var(--scallop, #cbb8e8);
-  /* festón: recorta pequeños semicírculos del borde con una máscara de puntos */
-  -webkit-mask:
-    radial-gradient(circle 7px at center, #000 98%, transparent 100%) 0 0 / 16px 16px,
-    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
-  mask:
-    radial-gradient(circle 7px at center, #000 98%, transparent 100%) 0 0 / 16px 16px,
-    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
-  -webkit-mask-composite: source-over;
-  mask-composite: add;
-  z-index: 0;
-}
-/* Interior crema con borde punteado */
-.item-card-inner-bg {
-  position: absolute;
-  inset: 6px;
-  border-radius: 17px;
-  background: var(--cream, #f6efdf);
-  border: 2px dashed rgba(var(--accent-rgb),0.38);
-  z-index: 1;
-}
+.item-card-inner-bg { display: none; }
+
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(14px) scale(0.96); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 .item-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px var(--shadow);
+  filter: drop-shadow(0 8px 18px var(--shadow));
 }
-.item-card > *:not(.item-card-inner-bg) { position: relative; z-index: 2; }
-/* padding interior real del contenido */
-.item-card .item-card-top { padding: 13px 15px 0; }
-.item-card-top:last-child { padding-bottom: 13px; }
+
+/* el contenido aprovecha un poco el ancho del borde crema */
+.item-card .item-card-top { padding: 4px 6px; }
 .item-card .item-resena-preview,
-.item-card .item-foto-preview { margin-left: 15px; margin-right: 15px; }
-.item-card .btn-empezar { margin: 10px 0 11px 13px; }
-.item-card-top:last-child { padding-bottom: 11px; }
+.item-card .item-foto-preview { margin-top: 10px; }
+.item-card .btn-empezar { margin-top: 10px; }
 
-.item-card.completado { opacity: 0.82; }
-.item-card.completado .item-card-inner-bg {
-  background: linear-gradient(135deg, rgba(122,186,138,0.14), var(--cream, #f6efdf) 70%);
-}
+.item-card.completado { opacity: 0.9; }
 
-/* estrellita decorativa en esquina */
-.item-card::after {
-  content: '✦';
-  position: absolute;
-  top: 13px; right: 17px;
-  font-size: 9px;
-  color: rgba(var(--accent-rgb),0.45);
-  pointer-events: none;
-  z-index: 2;
-  transition: color 0.2s;
-}
-.item-card:hover::after { color: rgba(var(--accent-rgb),0.75); }
+/* el marco ya trae estrellas, no añadimos más */
+.item-card::after { content: none; }
 
 .item-card-top {
   display: flex;
@@ -762,11 +740,13 @@ body {
   margin-top: 10px;
   border-radius: var(--radius-sm);
   overflow: hidden;
+  background: rgba(0,0,0,0.04);
 }
 .item-foto-preview img {
   width: 100%;
-  height: 180px;
-  object-fit: cover;
+  height: auto;              /* altura natural: no recorta */
+  max-height: 420px;
+  object-fit: contain;       /* se ve la foto entera */
   border-radius: var(--radius-sm);
   display: block;
 }
@@ -924,8 +904,32 @@ body {
   gap: 6px;
   margin-top: 8px;
 }
-.dia-foto { aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; }
-.dia-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dia-foto { aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; }
+.dia-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+.dia-foto:active img { transform: scale(0.96); }
+
+/* Visor de foto a pantalla completa */
+#foto-viewer {
+  position: fixed; inset: 0; z-index: 999999;
+  background: rgba(0,0,0,0.88);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  animation: celebIn 0.25s ease;
+}
+#foto-viewer img {
+  max-width: 100%; max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+#foto-viewer .foto-viewer-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.15);
+  border: none; border-radius: 50%;
+  color: white; font-size: 22px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
 .dia-foto:first-child:nth-last-child(1) { grid-column: 1/-1; aspect-ratio: 16/9; }
 
 .diario-actions {

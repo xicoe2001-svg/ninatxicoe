@@ -3,11 +3,11 @@ let map = null;
 let mapMarkers = {};
 let mapInitialized = false;
 
-const TIPO_ICON = {
-  ruta:        '🏔️',
-  restaurante: '🍴',
-  plan:        '🎯',
-  viaje:       '✈️'
+const TIPO_IMG = {
+  ruta:        'assets/rutas.webp',
+  restaurante: 'assets/restaurantes.webp',
+  plan:        'assets/planes.webp',
+  viaje:       'assets/viajes.webp'
 };
 
 function initMap() {
@@ -45,24 +45,24 @@ function initMap() {
 }
 
 function createPinIcon(tipo, completado) {
-  const emoji = TIPO_ICON[tipo] || '📍';
-  const cls = completado ? 'map-pin map-pin-completado' : 'map-pin';
+  const img = TIPO_IMG[tipo] || TIPO_IMG.plan;
+  const cls = completado ? 'map-pin-img completado' : 'map-pin-img';
   return L.divIcon({
-    html: `<div class="${cls}">${emoji}</div>`,
+    html: `<div class="${cls}"><img src="${img}" alt=""></div>`,
     className: '',
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
-    popupAnchor: [0, -24]
+    iconSize: [46, 46],
+    iconAnchor: [23, 23],
+    popupAnchor: [0, -26]
   });
 }
 
 function createViajeCompletadoIcon() {
   return L.divIcon({
-    html: `<div class="map-pin map-pin-viaje-completado">✈️</div>`,
+    html: `<div class="map-pin-img viaje-completado"><img src="assets/viajes.webp" alt=""></div>`,
     className: '',
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
-    popupAnchor: [0, -24]
+    iconSize: [46, 46],
+    iconAnchor: [23, 23],
+    popupAnchor: [0, -26]
   });
 }
 
