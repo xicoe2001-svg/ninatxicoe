@@ -4,10 +4,10 @@ let mapMarkers = {};
 let mapInitialized = false;
 
 const TIPO_IMG = {
-  ruta:        'assets/rutas.webp',
-  restaurante: 'assets/restaurantes.webp',
-  plan:        'assets/planes.webp',
-  viaje:       'assets/viajes.webp'
+  ruta:        'assets/pin_rutas.webp',
+  restaurante: 'assets/pin_restaurantes.webp',
+  plan:        'assets/pin_planes.webp',
+  viaje:       'assets/pin_viajes.webp'
 };
 
 function initMap() {
@@ -60,7 +60,7 @@ function createPinIcon(tipo, completado) {
 
 function createViajeCompletadoIcon() {
   return L.divIcon({
-    html: `<div class="map-pin-img completado"><img src="assets/viajes.webp" alt=""></div>`,
+    html: `<div class="map-pin-img completado"><img src="assets/pin_viajes.webp" alt=""></div>`,
     className: '',
     iconSize: [46, 46],
     iconAnchor: [23, 23],
