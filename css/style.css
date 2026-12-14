@@ -590,33 +590,30 @@ body {
 .empty-state p { font-size: 0.9rem; color: var(--text-muted); }
 
 /* ===== TARJETAS COSY (marco festoneado real, 9-slice) =====
-   Imagen marco: 1000x400. Festón ~95px cada lado.
-   border-image-slice = píxeles recortados de la imagen (sin unidad).
-   border-width = cuánto mide ese borde en pantalla. */
+   Imagen: assets/marco_tarjeta.webp, 926x326, sin márgenes transparentes.
+   Los cortes (67 68 77 77) caen justo por DENTRO de la línea discontinua:
+   - las 4 esquinas y los 4 lados contienen todo el festón, la banda lila
+     y la línea discontinua;
+   - el centro es solo crema, así que el contenido (que vive en el centro)
+     nunca pisa ni el festón ni la línea, mida lo que mida la tarjeta.
+   Los cortes laterales caen en un valle del festón y el lado mide 3 ondas
+   exactas, por eso los lados se repiten con "round" sin costuras: las
+   tarjetas altas (reseña, foto) ganan ondas en vez de estirarlas.
+   Escala ≈0.38: 77px de imagen → 29px en pantalla, 67px → 26px. */
 .item-card {
   position: relative;
-  margin: 10px 4px 24px;
-  /* marco festoneado real (PNG). El borde reserva la zona del festón;
-     el padding mete el contenido dentro del crema sin tocar el festón. */
+  margin: 0 0 16px;
   border-style: solid;
-  border-width: 30px 32px;
-  border-image-source: url('../assets/marco_ancho.webp');
-  border-image-slice: 88 44 fill;
-  border-image-width: 30px 32px;
-  border-image-repeat: stretch;
+  border-width: 29px 26px;
+  border-image-source: url('../assets/marco_tarjeta.webp');
+  border-image-slice: 77 68 77 67 fill;
+  border-image-width: 29px 26px;
+  border-image-repeat: stretch round;
   background: transparent;
-  padding: 6px 14px;
+  padding: 2px 6px;
   transition: transform 0.22s ease, filter 0.22s ease;
   animation: cardIn 0.35s cubic-bezier(0.34,1.2,0.64,1) both;
   filter: drop-shadow(0 4px 9px var(--shadow2));
-}
-/* tarjetas altas (con foto): marco vertical para que el festón no se estire feo */
-.item-card.tall {
-  border-width: 34px 34px;
-  border-image-source: url('../assets/marco_alto.webp');
-  border-image-slice: 62 72 fill;
-  border-image-width: 34px 34px;
-  padding: 6px 12px;
 }
 .item-card-inner-bg { display: none; }
 
@@ -629,12 +626,11 @@ body {
   filter: drop-shadow(0 8px 18px var(--shadow));
 }
 
-/* el contenido vive dentro del crema, con un respiro a los lados */
-.item-card > * { position: relative; z-index: 1; }
-.item-card .item-card-top { padding: 6px 10px; }
+/* el contenido vive en el centro crema del marco; nada puede salirse */
+.item-card > * { position: relative; z-index: 1; max-width: 100%; }
 .item-card .item-resena-preview,
-.item-card .item-foto-preview { margin: 10px 8px 2px; }
-.item-card .btn-empezar { margin: 10px 0 2px 8px; }
+.item-card .item-foto-preview { margin: 8px 0 0; }
+.item-card .btn-empezar { margin: 10px 0 0; }
 
 .item-card.completado { opacity: 0.9; }
 
@@ -642,18 +638,22 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 .item-card-info { flex: 1; min-width: 0; }
 
+/* el nombre puede ocupar 2 líneas antes de cortarse con "…" */
 .item-nombre {
   font-family: 'Playfair Display', serif;
   font-size: 1.02rem;
+  line-height: 1.25;
   color: var(--text);
   margin-bottom: 3px;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 .item-nombre.tachado { text-decoration: line-through; color: var(--text-muted); }
@@ -707,6 +707,10 @@ body {
   display: block;
   transition: transform 0.15s cubic-bezier(0.34,1.5,0.64,1);
 }
+/* dentro de las tarjetas, insignias algo más compactas para dejar sitio al texto */
+.item-card .item-actions { gap: 2px; }
+.item-card .icon-btn:has(img),
+.item-card .btn-check:has(img) { width: 36px; height: 36px; }
 .icon-btn:has(img):hover img,
 .btn-check:has(img):hover img { transform: scale(1.15); }
 .icon-btn:has(img):active img,
@@ -771,6 +775,7 @@ body {
   margin-top: 6px;
   font-weight: 600;
   opacity: 0.8;
+  white-space: nowrap;
   transition: opacity 0.15s;
 }
 .maps-link:hover { opacity: 1; }
